@@ -1,0 +1,52 @@
+services:
+  # 1. EL SERVIDOR API
+  app:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: api_gateway
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./api-gateway:/app
+    
+    environment:
+      DB_HOST: db
+      DB_USER: postgres
+      DB_PASSWORD: 54321
+      DB_NAME: bdfase2
+    depends_on:
+      - db
+      - rabbitmq
+
+  # 2. EL WORKER
+  worker:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: device_worker
+    volumes:
+      - ./api-gateway:/app
+    command: ["node", "workers/deviceWorker.js"] 
+    environment:
+      DB_HOST: db
+      DB_USER: postgres
+      DB_PASSWORD: 54321
+      DB_NAME: bdfase2
+    depends_on:
+      - db
+      - rabbitmq
+
+  # 3. BASE DE DATOS
+  db:
+    image: postgres:15-alpine
+    container_name: fase2-db-1
+    # ... tu config de db ...
+
+  # 4. RABBITMQ
+  rabbitmq:
+    image: rabbitmq:4.0-management-alpine
+    container_name: fase2-rabbitmq-1
+    ports:
+      - "5672:5672"
+      - "15672:15672"

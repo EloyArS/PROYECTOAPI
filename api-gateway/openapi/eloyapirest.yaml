@@ -1,0 +1,158 @@
+openapi: 3.0.0
+info:
+  title: eloyapirest
+  description: API de pruebas para gestión de dispositivos con RabbitMQ
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: Servidor local de desarrollo
+
+paths:
+  /devices:
+    get:
+      summary: Listar todos los dispositivos
+      responses:
+        '200':
+          description: OK - Lista simplificada
+          content:
+            application/json:
+              example:
+                - id: 12345
+                  link: "/devices/12345"
+                  name: "apple-srx_200"
+    post:
+      summary: Crear un dispositivo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceInput'
+      responses:
+        '201':
+          description: Created
+          headers:
+            Location:
+              schema:
+                type: string
+              example: "/devices/678678"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+              example:
+                id: 678678
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /devices/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      summary: Detalle de un dispositivo
+      responses:
+        '200':
+          description: Detalle completo del recurso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      summary: Actualizar un dispositivo
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceInput'
+      responses:
+        '200':
+          description: Actualizado correctamente
+    delete:
+      summary: Eliminar un dispositivo
+      responses:
+        '204':
+          description: Sin contenido (borrado con éxito)
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  schemas:
+    DeviceInput:
+      type: object
+      required: [name, deviceFamily]
+      properties:
+        name:
+          type: string
+        deviceFamily:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive]
+      example:
+        name: "apple-srx_200"
+        deviceFamily: "apple-es"
+        status: "active"
+
+    Device:
+      allOf:
+        - type: object
+          properties:
+            id:
+              type: integer
+        - $ref: '#/components/schemas/DeviceInput'
+      example:
+        id: 12345
+        name: "apple-srx_200"
+        deviceFamily: "apple-es"
+        status: "active"
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+
+  responses:
+    NotFound:
+      description: Recurso no encontrado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: "Not Found"
+            message: "El ID solicitado no existe en la base de datos."
+    
+    BadRequest:
+      description: Datos inválidos
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: "Bad Request"
+            message: "El campo 'name' es obligatorio."
+
+    ServerError:
+      description: Error interno
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: "Internal Server Error"
+            message: "No se pudo conectar con RabbitMQ o la base de datos."
