@@ -1,12 +1,14 @@
 const express = require('express');
+const cors = require('cors');
 const db = require('./database/db'); 
 const swaggerUi = require('swagger-ui-express');
 const deviceRoutes = require('./routes/devices.routes.js');
 const YAML = require('yamljs');
-const swaggerDocument = YAML.load('../openapi/eloyapirest.yaml');
+const swaggerDocument = YAML.load('/app/api-gateway/openapi/eloyapirest.yaml');
 
 
 const app = express();
+app.use(cors());
 app.use(express.json());
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));

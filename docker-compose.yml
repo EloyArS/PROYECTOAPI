@@ -2,37 +2,39 @@ services:
   # 1. EL SERVIDOR API
   app:
     build:
-      context: ./api-gateway
+      context: ./Backend
       dockerfile: Dockerfile
     container_name: api_gateway
     ports:
       - "8080:8080"
     volumes:
-      - ./api-gateway:/app
+      - ./Backend:/app
+      - /app/node_modules
     
     environment:
       DB_HOST: db
       DB_USER: postgres
       DB_PASSWORD: 54321
-      DB_NAME: bdfase2
+      DB_NAME: proyectoapi
     depends_on:
-      - db
-      - rabbitmq
+      db:
+        condition: service_healthy
 
   # 2. EL WORKER
   worker:
     build:
-      context: ./api-gateway
+      context: ./Backend
       dockerfile: Dockerfile
     container_name: device_worker
     volumes:
-      - ./api-gateway:/app
-    command: ["node", "workers/deviceWorker.js"] 
+      - ./Backend:/app
+      - /app/node_modules
+    command: ["node", "src/worker/deviceworker.js"] 
     environment:
       DB_HOST: db
       DB_USER: postgres
       DB_PASSWORD: 54321
-      DB_NAME: bdfase2
+      DB_NAME: proyectoapi
     depends_on:
       - db
       - rabbitmq
@@ -40,13 +42,29 @@ services:
   # 3. BASE DE DATOS
   db:
     image: postgres:15-alpine
-    container_name: fase2-db-1
-    # ... tu config de db ...
+    container_name: proyectoapi-db-1
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=54321
+      - POSTGRES_DB=proyectoapi
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      #Esta parte crea un pausa para que los demás servicios se ejecuten solo cuando la BD esté lista.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 4s
+      timeout: 4s
+      retries: 5
 
   # 4. RABBITMQ
   rabbitmq:
     image: rabbitmq:4.0-management-alpine
-    container_name: fase2-rabbitmq-1
+    container_name: proyectoapi-rabbitmq-1
     ports:
       - "5672:5672"
       - "15672:15672"
+
+volumes:
+  postgres_data:

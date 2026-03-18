@@ -1,38 +1,63 @@
-# Dependencias
+# --- DEPENDENCIAS ---
 node_modules/
-dist/
-build/
+/dist
+/build
+/out
+.npm
+.eslintcache
 
-# Variables de entorno
+# --- VARIABLES DE ENTORNO (CRÍTICO) ---
+# Nunca subir credenciales reales a Git
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
+# Ignorar archivos de claves privadas si los usas
+*.pem
+*.key
 
-# Logs
+# --- DOCKER ---
+.dockerignore
+# Ignorar carpetas donde Docker guarde datos de persistencia local
+postgres_data/
+pgdata/
+db_data/
+# Archivos temporales de Docker Compose
+.docker-compose.data/
+
+# --- LOGS Y DEPURACIÓN ---
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 logs/
 *.log
+.pnpm-debug.log*
 
-# Docker
-.dockerignore
-
-
-# IDEs y Editores
+# --- EDITORES E IDEs ---
 .vscode/
 .idea/
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.classpath
+.project
+.settings/
 
-# Testing
+# --- TESTING ---
 coverage/
+.nyc_output
 
-# Knex (archivos temporales)
+# --- HERRAMIENTAS DE BD ---
 .knex/
+# Si usas SQLite para pruebas rápidas
+*.sqlite
+*.sqlite-journal
+
+# --- COMPILADOS / BINARIOS ---
+*.exe
+*.dll
+*.so
+*.dylib

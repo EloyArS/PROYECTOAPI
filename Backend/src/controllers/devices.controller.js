@@ -3,11 +3,13 @@ const amqp = require('amqplib');
 
 exports.listarDispositivos = async (req, res) => {
   try {
-    const dispositivos = await db('devices').select('id', 'name');
+    const dispositivos = await db('devices').select('id', 'name', 'deviceFamily', 'status');
     const respuesta = dispositivos.map(d => ({
       id: d.id,
-      link: `/devices/${d.id}`,
-      name: d.name
+      name: d.name,
+      deviceFamily: d.deviceFamily,
+      status: d.status,             
+      link: `/devices/${d.id}`
     }));
     res.json(respuesta);
   } catch (error) {
@@ -19,8 +21,7 @@ exports.crearDispositivo = async (req, res) => {
   try {
     const { name, deviceFamily, status } = req.body;
 
-    // VALIDACIÓN de huecos vacíos
-    // Si el nombre no existe o es solo espacios en blanco, paramos aquí.
+  
     if (!name || name.trim() === "") {
       return res.status(400).json({ 
         error: "Bad Request", 
@@ -28,12 +29,12 @@ exports.crearDispositivo = async (req, res) => {
       });
     }
 
-    // --- 2. Guardar en la Base de Datos ---
+    // Guardar en la Base de Datos
     const [nuevo] = await db('devices')
       .insert({ name, deviceFamily, status })
-      .returning(['id', 'name']); 
+      .returning('id', 'name', 'deviceFamily', 'status'); 
 
-    // --- 3. RabbitMQ ---
+    // RabbitMQ
     try {
       const connection = await amqp.connect('amqp://rabbitmq');
       const channel = await connection.createChannel();
@@ -49,11 +50,9 @@ exports.crearDispositivo = async (req, res) => {
       setTimeout(() => connection.close(), 500);
     } catch (amqpError) {
       console.error("Error enviando a RabbitMQ:", amqpError.message);
-      // Aquí decides: ¿Si RabbitMQ falla es un error 500? 
-      // Si es crítico para tu sistema, podrías lanzar un throw amqpError;
     }
 
-    // --- 4. Respuesta al cliente ---
+    // Respuesta al cliente
     res.status(201)
    .header('Location', `/devices/${nuevo.id}`)
    .json({ 
@@ -63,7 +62,6 @@ exports.crearDispositivo = async (req, res) => {
    });
 
   } catch (error) {
-    // Si llegamos aquí, algo falló en la DB o en el proceso principal
     res.status(500).json({ error: "Internal Server Error", message: error.message });
   }
 };
