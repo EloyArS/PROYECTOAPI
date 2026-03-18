@@ -12,7 +12,7 @@ module.exports = {
     puerto: 5432,
     user: 'postgres',
     password: '54321',
-    database: 'bdfase2'
+    database: 'proyectoapi'
     }
   },
 

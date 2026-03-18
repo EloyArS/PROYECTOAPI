@@ -55,4 +55,5 @@ Si intentas enviar un dispositivo sin nombre, la API responderá con un error de
 curl -X POST http://localhost:8080/devices -d '{"name": ""}'
 # Respuesta: 400 Bad Request
 
+
 **NOTA:** La actualización y eliminación del dispositivo por ID están definidos en el contrato OpenAPI pero pendientes de implementación en la lógica del controlador
