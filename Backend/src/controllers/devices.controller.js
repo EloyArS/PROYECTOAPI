@@ -22,10 +22,10 @@ exports.crearDispositivo = async (req, res) => {
     const { name, deviceFamily, status } = req.body;
 
   
-    if (!name || name.trim() === "") {
+    if (!name || name.trim() === "" || !deviceFamily || deviceFamily.trim() === "") {
       return res.status(400).json({ 
         error: "Bad Request", 
-        message: "El campo 'name' es obligatorio y no puede estar vacío." 
+        message: "El campo 'Nombre' y 'Familia' son obligatorios y no pueden estar vacíos." 
       });
     }
 
