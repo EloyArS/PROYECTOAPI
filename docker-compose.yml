@@ -66,5 +66,21 @@ services:
       - "5672:5672"
       - "15672:15672"
 
+# 5. EL FRONTEND
+  frontend:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+    container_name: frontend_app
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./Frontend:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_URL=http://localhost:8080
+    depends_on:
+      - app
+
 volumes:
   postgres_data:
