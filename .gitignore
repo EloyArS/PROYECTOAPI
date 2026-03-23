@@ -7,15 +7,13 @@ node_modules/
 .eslintcache
 
 # --- VARIABLES DE ENTORNO (CRÍTICO) ---
-# Nunca subir credenciales reales a Git
+
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
-# Ignorar archivos de claves privadas si los usas
-*.pem
-*.key
+
 
 # --- DOCKER ---
 .dockerignore
@@ -52,9 +50,6 @@ coverage/
 
 # --- HERRAMIENTAS DE BD ---
 .knex/
-# Si usas SQLite para pruebas rápidas
-*.sqlite
-*.sqlite-journal
 
 # --- COMPILADOS / BINARIOS ---
 *.exe

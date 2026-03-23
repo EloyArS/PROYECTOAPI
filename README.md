@@ -1,5 +1,6 @@
 # API de Gestión de Dispositivos (Fase 2 -Eloy)
 
+Prueba de cambios
 Aplicativo para el registro de dispositivos con arquitectura orientada a eventos, utilizando un modelo Productor-Consumidor a través de RabbitMQ.
 
 ## Tecnologías utilizadas
@@ -34,7 +35,7 @@ Procesos para la instalación de la API
 
 2.  **Crea la Bd con el comando**
     ```bash
-    docker exec -it app npx knex migrate:latest
+    docker exec -it api_gateway npx knex migrate:latest
     
 ## Documentación de la API
 
