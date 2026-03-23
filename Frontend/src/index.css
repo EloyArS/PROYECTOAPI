@@ -3,13 +3,87 @@
 @tailwind utilities;
 
 @layer base {
-  h1 {
-    @apply text-center text-4xl font-extrabold text-blue-500 mb-6;
+  body {
+    @apply antialiased;
   }
 }
+
 @layer components {
+  /* Contenedor Principal (Fondo y Texto) */
+  .app-viewport {
+    /* MODO CLARO (Por defecto) */
+    @apply min-h-screen w-full transition-colors duration-500;
+    @apply bg-slate-50 text-slate-900; /* Un gris muy clarito para que descansen los ojos */
+
+    /* MODO OSCURO */
+    @apply dark:bg-[#1E293B] dark:text-slate-100;
+  }
+
+  /* Barra de Navegación */
+  .nav-header {
+    @apply w-full bg-blue-600 p-4 flex justify-between items-center shadow-lg;
+  }
+
+  .nav-title {
+    @apply text-white font-bold text-xl;
+  }
+
+  /* Botón de Tema */
+  .btn-theme {
+    @apply bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-full text-sm font-medium backdrop-blur-sm transition-all;
+  }
+
+  /* Contenedores de Tarjetas */
   .card-container {
-    @apply border border-blue-600 shadow-sm rounded-xl p-6;
+    @apply border border-blue-600 shadow-sm rounded-xl p-6 bg-white transition-all h-fit;
     @apply dark:border-slate-700 dark:bg-slate-800 dark:shadow-xl;
   }
+
+  .card-title {
+    @apply text-xl font-bold mb-4 text-blue-600 dark:text-blue-400;
+  }
+
+  /* Formularios e Inputs */
+  .input-field {
+    @apply flex-1 bg-white p-2 rounded-lg outline-none border border-slate-300 transition-all focus:border-blue-500;
+    @apply dark:bg-slate-700 dark:border-slate-600 dark:focus:border-blue-400;
+  }
+
+  .select-field {
+    @apply bg-white p-2 rounded-lg outline-none border border-slate-300 focus:border-blue-500;
+    @apply dark:bg-slate-700 dark:border-slate-600;
+  }
+
+  .btn-primary {
+    @apply w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white px-8 py-2 rounded-lg font-bold transition-all transform active:scale-95;
+  }
+
+  /* Elementos de la Lista */
+  .device-item {
+    @apply p-4 rounded-lg cursor-pointer border transition-all bg-slate-50 border-slate-200 hover:border-blue-400;
+    @apply dark:bg-slate-700/50 dark:border-slate-600;
+  }
+
+  .device-item-selected {
+    @apply bg-blue-600/10 border-blue-500 ring-1 ring-blue-500 !important;
+  }
+
+  /* Etiquetas de Detalles */
+  .detail-box {
+    @apply bg-slate-200 p-4 rounded-lg border border-slate-300;
+    @apply dark:bg-slate-900/50 dark:border-slate-700;
+  }
+
+  .detail-label {
+    @apply text-xs text-slate-500 uppercase font-black mb-1 dark:text-slate-400;
+  }
 }
+
+/*Contenedor de Estadísticas*/
+.stats-grid {
+    @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8;
+  }
+.stat-card {
+    @apply bg-white border border-slate-200 p-4 rounded-xl shadow-sm transition-all;
+    @apply dark:bg-[#1E293B]/40 dark:border-slate-700;
+  }
