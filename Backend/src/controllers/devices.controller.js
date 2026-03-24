@@ -83,3 +83,28 @@ exports.obtenerDispositivoPorId = async (req, res) => {
     res.status(500).json({ error: "Error al buscar", message: error.message });
   }
 };
+
+exports.eliminarDispositivo = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const filasBorradas = await db('devices')
+      .where('id', parseInt(id))
+      .del();
+
+    if (filasBorradas === 0) {
+      return res.status(404).json({ 
+        error: "No encontrado", 
+        message: "El dispositivo no existe o ya fue eliminado" 
+      });
+    }
+    
+    res.json({ message: "Dispositivo eliminado con éxito" });
+
+  } catch (error) {
+    res.status(500).json({ 
+      error: "Error al eliminar", 
+      message: error.message 
+    });
+  }
+};

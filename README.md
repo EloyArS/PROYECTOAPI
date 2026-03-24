@@ -1,4 +1,4 @@
-# API de Gestión de Dispositivos (Fase 2 -Eloy)
+# API de Gestión de Dispositivos (Fase 3)
 
 Prueba de cambios
 Aplicativo para el registro de dispositivos con arquitectura orientada a eventos, utilizando un modelo Productor-Consumidor a través de RabbitMQ.
@@ -26,8 +26,7 @@ Procesos para la instalación de la API
 1.  **Clonar el repositorio:**
     ```bash
     git clone [https://github.com/tu-usuario/proyecto-fase2.git](https://github.com/tu-usuario/proyecto-fase2.git)
-    cd proyecto-fase2
-
+    cd PROYECTOAPI
 
 2.  **Levantar con Docker Compose:**
     ```bash
@@ -39,9 +38,18 @@ Procesos para la instalación de la API
     
 ## Documentación de la API
 
+
 Una vez levantado el sistema, puedes acceder a la documentación interactiva y probar los endpoints en:
 
-**Swagger UI:** [http://localhost:8080/api-docs](http://localhost:8080/api-docs)
+Enlaces Principales:
+Frontend (React + Vite): http://localhost:5173
+Backend API: http://localhost:8080/devices
+Documentación (Swagger): http://localhost:8080/api-docs
+
+Herramientas de Infraestructura:
+RabbitMQ Management: http://localhost:15672
+
+Usuario por defecto: guest / guest
 
 ### Endpoints principales:
 * `POST /devices`: Crea un dispositivo (Dispara el evento).

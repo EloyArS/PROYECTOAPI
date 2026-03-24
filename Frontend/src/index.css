@@ -35,8 +35,11 @@
 
   /* Contenedores de Tarjetas */
   .card-container {
-    @apply border border-blue-600 shadow-sm rounded-xl p-6 bg-white transition-all h-fit;
-    @apply dark:border-slate-700 dark:bg-slate-800 dark:shadow-xl;
+    @apply w-full h-fit p-6 mb-6; 
+    @apply border border-blue-600 rounded-xl shadow-sm;
+    @apply bg-white text-slate-900 transition-all;
+    @apply dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100 dark:shadow-xl;
+}
   }
 
   .card-title {
@@ -77,7 +80,6 @@
   .detail-label {
     @apply text-xs text-slate-500 uppercase font-black mb-1 dark:text-slate-400;
   }
-}
 
 /*Contenedor de Estadísticas*/
 .stats-grid {
@@ -87,3 +89,21 @@
     @apply bg-white border border-slate-200 p-4 rounded-xl shadow-sm transition-all;
     @apply dark:bg-[#1E293B]/40 dark:border-slate-700;
   }
+  /* Tarjetas */
+@layer components {
+  .stat-card-v2 {
+    @apply flex items-center space-x-4 p-4 rounded-xl transition-all duration-200;
+    @apply border border-slate-200 bg-slate-50/50;
+    @apply dark:border-slate-700 dark:bg-slate-800/50;
+    @apply hover:shadow-md;
+  }
+  .stat-icon-wrapper {
+    @apply p-3 rounded-lg;
+  }
+  .stat-label {
+    @apply text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400;
+  }
+  .stat-value {
+    @apply text-2xl font-bold text-slate-800 dark:text-white;
+  }
+}
