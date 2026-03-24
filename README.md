@@ -38,7 +38,6 @@ Procesos para la instalación de la API
     
 ## Documentación de la API
 
-
 Una vez levantado el sistema, puedes acceder a la documentación interactiva y probar los endpoints en:
 
 Enlaces Principales:
@@ -63,6 +62,18 @@ Si intentas enviar un dispositivo sin nombre, la API responderá con un error de
 ```bash
 curl -X POST http://localhost:8080/devices -d '{"name": ""}'
 # Respuesta: 400 Bad Request
+```
+
+###**NOTA:** La actualización y eliminación del dispositivo por ID están definidos en el contrato OpenAPI pero pendientes de implementación en la lógica del controlador
 
 
-**NOTA:** La actualización y eliminación del dispositivo por ID están definidos en el contrato OpenAPI pero pendientes de implementación en la lógica del controlador
+## Calidad y Estándares
+
+El proyecto sigue convenciones de código profesional para asegurar la mantenibilidad:
+
+* **Linter:** Se utiliza **ESLint v10** con soporte para React y Node.js.
+* **Commits:** Se sigue el estándar **Conventional Commits** (`feat:`, `fix:`, `chore:`, etc.).
+
+Para ejecutar el análisis estático de código:
+```bash
+bun run lint
