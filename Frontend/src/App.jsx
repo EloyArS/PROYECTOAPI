@@ -6,7 +6,20 @@ function App() {
   const [nombre, setNombre] = useState("");
   const [familia, setFamilia] = useState("");
   const [estado, setEstado] = useState("Encendido");
-  const [isDark, setIsDark] = useState(false);
+  const [isDark, setIsDark] = useState(() => {
+    const savedTheme = localStorage.getItem("theme");
+    return savedTheme === "dark";
+  });
+
+  //Control de tema y guardado
+  useEffect(() => {
+    localStorage.setItem("theme", isDark ? "dark" : "light");
+    if (isDark) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  }, [isDark]);
 
   // 1. CARGA INICIAL (GET)
   useEffect(() => {
