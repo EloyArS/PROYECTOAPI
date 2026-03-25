@@ -66,6 +66,15 @@ curl -X POST http://localhost:8080/devices -d '{"name": ""}'
 
 ###**NOTA:** La actualización y eliminación del dispositivo por ID están definidos en el contrato OpenAPI pero pendientes de implementación en la lógica del controlador
 
+### 2. Hemos dejado un seeder llamdo inventario_test.js para probar el funcionamiento con un dispositivos ficticios. Una vez levantdo el entorno y ejecutado las migraciones, ejecuta en consola:
+```bash
+docker exec -it api_gateway npx knex seed:run
+```
+Una vez lo hayas probado, realizamos un ROLLBACK
+```bash
+docker exec -it api_gateway npx knex migrate:rollback
+```
+
 
 ## Calidad y Estándares
 

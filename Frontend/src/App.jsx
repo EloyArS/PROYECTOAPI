@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Toaster, toast } from "sonner";
 
 function App() {
   const [dispositivos, setDispositivos] = useState([]);
@@ -6,6 +7,8 @@ function App() {
   const [nombre, setNombre] = useState("");
   const [familia, setFamilia] = useState("");
   const [estado, setEstado] = useState("Encendido");
+  const [busqueda, setBusqueda] = useState("");
+  const [filtroEstado, setFiltroEstado] = useState("todos");
   const [isDark, setIsDark] = useState(() => {
     const savedTheme = localStorage.getItem("theme");
     return savedTheme === "dark";
@@ -68,9 +71,10 @@ function App() {
         setNombre("");
         setFamilia("");
         setEstado("Encendido");
+        toast.success("Dispositivo añadido correctamente");
       } else {
         const errorData = await res.json();
-        alert(`Error: ${errorData.message}`);
+        toast.error(errorData.message || "Error al guardar");
       }
     } catch (error) {
       console.error("Error de red:", error);
@@ -83,8 +87,10 @@ function App() {
       const res = await fetch(`http://localhost:8080/devices/${id}`, {
         method: "DELETE",
       });
+      const datosServidor = await res.json();
 
       if (res.ok) {
+        toast.success(datosServidor.message);
         setDispositivos((prevDispositivos) =>
           prevDispositivos.filter((d) => d.id !== id),
         );
@@ -92,10 +98,12 @@ function App() {
           setSeleccionado(null);
         }
       } else {
-        const errorData = await res.json();
-        alert(`Error: ${errorData.message}`);
+        toast.error(
+          datosServidor.message || "Error al eliminar el dispositivo",
+        );
       }
     } catch (error) {
+      toast.error("Error de conexión con el servidor");
       console.error("Error de red:", error);
     }
   };
@@ -105,17 +113,53 @@ function App() {
     setIsDark((prev) => !prev);
   };
 
-  // Estructura de la web (DENTRO de App)
+  // BUSCADOR y FILTRO POR ESTADO
+  const dispositivosAMostrar = dispositivos.filter((disp) => {
+    const termino = busqueda.toLowerCase();
+    // Buscador
+    const coincideBusqueda =
+      disp.nombre?.toLowerCase().includes(termino) ||
+      disp.familia?.toLowerCase().includes(termino);
+    // Tarjetas
+    if (filtroEstado === "todos") return coincideBusqueda;
+    if (filtroEstado === "Encendido") {
+      return (
+        coincideBusqueda &&
+        (disp.status === "Encendido" || disp.estado === "Encendido")
+      );
+    }
+    if (filtroEstado === "Apagado") {
+      return (
+        coincideBusqueda &&
+        disp.status !== "Encendido" &&
+        disp.estado !== "Encendido"
+      );
+    }
+    return coincideBusqueda;
+  });
+
+  // ESTRUCTURA VISUAL DE LA API
   return (
     <div className={isDark ? "dark" : ""}>
       <div className="app-viewport">
         <nav className="nav-header">
           <h1 className="nav-title">API Gestión de Dispositivos</h1>
+
+          {/* BUSCADOR */}
+          <div className="search-container">
+            <input
+              type="text"
+              placeholder="Buscar por nombre o familia..."
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              className="search-input"
+            />
+          </div>
+
           <button onClick={toggleTheme} className="btn-theme">
             {isDark ? "☀️ Modo Claro" : "🌙 Modo Oscuro"}
           </button>
         </nav>
-
         <main className="p-4 md:p-8 space-y-6">
           {/*FORMULARIO*/}
           <section className="card-container">
@@ -154,9 +198,7 @@ function App() {
 
           {/*RESUMEN DEL SISTEMA*/}
           <section className="card-container">
-            <h2 className="card-title !text-slate-900 dark:!text-slate-100">
-              Resumen del Sistema
-            </h2>
+            <h2 className="card-title">Resumen del Sistema</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="stat-card-v2">
                 <div className="stat-icon-wrapper bg-blue-100 dark:bg-blue-900/30">
@@ -170,14 +212,21 @@ function App() {
                   <p className="stat-value">{dispositivos.length}</p>
                 </div>
               </div>
-
-              <div className="stat-card-v2">
+              {/* Ficha de "Desconectados" */}
+              <div
+                className="stat-card-v2 cursor-pointer hover:shadow-md transition-shadow"
+                onClick={() =>
+                  setFiltroEstado(
+                    filtroEstado === "Encendido" ? "todos" : "Encendido",
+                  )
+                }
+              >
                 <div className="stat-icon-wrapper bg-green-100 dark:bg-green-900/30">
                   <span className="text-green-600 dark:text-green-400 text-xl">
                     🟢
                   </span>
                 </div>
-                {/*En red*/}
+
                 <div>
                   <p className="stat-label">En Red</p>
                   <p className="stat-value">
@@ -189,13 +238,20 @@ function App() {
                 </div>
               </div>
 
-              <div className="stat-card-v2">
+              {/* Ficha de "Desconectados" */}
+              <div
+                className="stat-card-v2 cursor-pointer hover:shadow-md transition-shadow"
+                onClick={() =>
+                  setFiltroEstado(
+                    filtroEstado === "Apagado" ? "todos" : "Apagado",
+                  )
+                }
+              >
                 <div className="stat-icon-wrapper bg-red-100 dark:bg-red-900/30">
                   <span className="text-red-600 dark:text-red-400 text-xl">
                     🔴
                   </span>
                 </div>
-                {/*Desconectados*/}
                 <div>
                   <p className="stat-label">Desconectados</p>
                   <p className="stat-value">
@@ -212,11 +268,9 @@ function App() {
           {/*DISPOSITIVOS EN RED*/}
           <div className="w-full">
             <section className="card-container">
-              <h2 className="card-title !text-slate-900 dark:!text-slate-100">
-                Dispositivos en Red
-              </h2>
+              <h2 className="card-title">Dispositivos en Red</h2>
               <div className="space-y-3">
-                {dispositivos.map((disp) => (
+                {dispositivosAMostrar.map((disp) => (
                   <div
                     key={disp.id}
                     className="border-b border-slate-200 dark:border-slate-700 last:border-0"
@@ -293,6 +347,7 @@ function App() {
           </div>
         </main>
       </div>
+      <Toaster />
     </div>
   );
 }
